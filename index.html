@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Dashboard – Honda Ô tô Bình Định T10/2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--navy:#1A2744;--red:#CC0000;--gold:#F0A500;--green:#2B9348;--orange:#E85D04;
+  --cyan:#0891B2;--purple:#7C3AED;--border:#E2E8F0;--gray:#6B7280;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--navy);font-size:12px;}
+/* TOOLBAR */
+.toolbar{position:sticky;top:0;z-index:200;background:linear-gradient(135deg,#0D1B3E 0%,#1A2744 60%,#8B0000 100%);
+  padding:10px 18px;display:flex;align-items:center;gap:0;box-shadow:0 3px 12px rgba(0,0,0,.35);flex-wrap:wrap;}
+.brand{color:#fff;font-size:13px;font-weight:800;margin-right:14px;white-space:nowrap;}
+.brand span{color:#FFD700;}
+.tabs{display:flex;gap:3px;flex-wrap:wrap;flex:1;}
+.tab{padding:6px 11px;border:none;border-radius:6px 6px 0 0;cursor:pointer;
+  font-size:10.5px;font-weight:600;transition:all .15s;white-space:nowrap;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.75);}
+.tab:hover{background:rgba(255,255,255,.22);color:#fff;}
+.tab.active{background:#FFD700;color:#1A2744;}
+/* CONTENT */
+.content{max-width:1280px;margin:0 auto;padding:16px 14px 32px;}
+.panel{display:none;}
+.panel.active{display:block;}
+/* COVER */
+.cover{background:linear-gradient(160deg,#0D1B3E 0%,#1A2744 40%,#8B0000 75%,#CC0000 100%);
+  border-radius:14px;min-height:72vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;padding:40px 24px;
+  position:relative;overflow:hidden;}
+.cover::before{content:'';position:absolute;top:-50px;right:-50px;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(240,165,0,.2) 0%,transparent 70%);border-radius:50%;}
+.cover::after{content:'';position:absolute;bottom:-80px;left:-80px;width:380px;height:380px;
+  background:radial-gradient(circle,rgba(255,255,255,.05) 0%,transparent 70%);border-radius:50%;}
+.cv-logo{font-size:52px;margin-bottom:14px;}
+.cv-title{font-size:2.4rem;font-weight:900;color:#fff;letter-spacing:1px;text-shadow:0 2px 8px rgba(0,0,0,.5);line-height:1.2;margin-bottom:8px;}
+.cv-sub{font-size:1.2rem;font-weight:700;color:#FFD700;margin-bottom:18px;}
+.cv-line{width:70px;height:4px;background:linear-gradient(90deg,#FFD700,#F0A500);border-radius:2px;margin:14px auto;}
+.cv-info{font-size:1rem;color:rgba(255,255,255,.88);line-height:2;}
+.cv-info strong{color:#FFD700;font-size:1.15rem;}
+.cv-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;}
+.cv-tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;
+  padding:5px 16px;border-radius:20px;font-size:.82rem;font-weight:600;}
+.cv-tag.gold{background:rgba(240,165,0,.22);border-color:#F0A500;color:#FFD700;}
+/* PAGE HEADER */
+.ph{display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,#0D1B3E 0%,#1A2744 55%,#8B0000 100%);
+  color:#fff;border-radius:10px;padding:12px 18px;margin-bottom:12px;}
+.ph-title{font-size:1rem;font-weight:800;letter-spacing:.3px;}
+.ph-sub{font-size:.74rem;color:#FFD700;margin-top:2px;}
+.ph-right{text-align:right;font-size:.8rem;}
+.ph-right strong{color:#FFD700;font-size:.95rem;}
+/* SUMBAR */
+.sbar{background:linear-gradient(135deg,#0D1B3E,#263559);border-radius:10px;
+  padding:12px 16px;display:flex;flex-wrap:wrap;margin-bottom:14px;}
+.si{color:#fff;text-align:center;flex:1;min-width:90px;padding:4px 8px;border-right:1px solid rgba(255,255,255,.12);}
+.si:last-child{border-right:none;}
+.sv{font-size:1.1rem;font-weight:800;color:#FFD700;}
+.sl{font-size:.7rem;opacity:.8;margin-top:2px;}
+/* KPI */
+.kg{display:grid;gap:10px;margin-bottom:14px;}
+.kg4{grid-template-columns:repeat(4,1fr);}
+.kg3{grid-template-columns:repeat(3,1fr);}
+.kg2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:900px){.kg4,.kg3{grid-template-columns:repeat(2,1fr);}}
+.kc{background:#fff;border-radius:12px;padding:14px 15px;
+  box-shadow:0 1px 5px rgba(0,0,0,.08);border-top:4px solid var(--red);position:relative;}
+.kc.r{border-top-color:var(--red);background:linear-gradient(135deg,#FFF5F5,#fff);}
+.kc.g{border-top-color:var(--green);background:linear-gradient(135deg,#F0FFF4,#fff);}
+.kc.o{border-top-color:var(--orange);background:linear-gradient(135deg,#FFF7ED,#fff);}
+.kc.b{border-top-color:var(--navy);background:linear-gradient(135deg,#EEF2FF,#fff);}
+.kc.c{border-top-color:var(--cyan);background:linear-gradient(135deg,#ECFEFF,#fff);}
+.kl{font-size:.72rem;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.kv{font-size:1.55rem;font-weight:900;line-height:1.1;}
+.km{font-size:.75rem;color:var(--gray);margin-top:3px;}
+.kpct{position:absolute;top:12px;right:12px;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:12px;}
+.pr{background:#FEE2E2;color:#B91C1C;}
+.pg{background:#DCFCE7;color:#15803D;}
+.po{background:#FEF9C3;color:#92400E;}
+.prog{background:var(--border);border-radius:3px;height:5px;margin-top:7px;overflow:hidden;}
+.pf{height:100%;border-radius:3px;}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr;}}
+/* PANEL */
+.pnl{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.08);margin-bottom:12px;}
+.pnl-h{padding:8px 14px;font-weight:700;font-size:.85rem;color:#fff;}
+.pnl-h.nv{background:linear-gradient(90deg,#0D1B3E,#1A2744);}
+.pnl-h.r{background:linear-gradient(90deg,#8B0000,#CC0000);}
+.pnl-h.o{background:linear-gradient(90deg,#92400E,#E85D04);}
+.pnl-h.g{background:linear-gradient(90deg,#14532D,#2B9348);}
+.pnl-h.c{background:linear-gradient(90deg,#164E63,#0891B2);}
+.pnl-h.p{background:linear-gradient(90deg,#4C1D95,#7C3AED);}
+.pnl-b{padding:12px 14px;}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{background:var(--navy);color:#fff;padding:7px 9px;text-align:left;font-weight:600;font-size:.78rem;}
+.tbl th.r{background:var(--red);}
+.tbl th.g{background:var(--green);}
+.tbl td{padding:6px 9px;border-bottom:1px solid var(--border);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:#F9FAFB;}
+.tbl .tot td{background:#EEF2FF;font-weight:700;border-top:2px solid var(--navy);}
+/* BADGE */
+.bdg{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.74rem;font-weight:700;}
+.bdg-g{background:#DCFCE7;color:#15803D;}
+.bdg-o{background:#FEF9C3;color:#92400E;}
+.bdg-r{background:#FEE2E2;color:#B91C1C;}
+.bdg-b{background:#DBEAFE;color:#1D4ED8;}
+/* ALERT */
+.al{border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:.8rem;border-left:4px solid;}
+.al-r{background:#FEF2F2;border-color:var(--red);color:#7F1D1D;}
+.al-o{background:#FFFBEB;border-color:var(--gold);color:#78350F;}
+.al-g{background:#F0FFF4;border-color:var(--green);color:#14532D;}
+/* SOL */
+.sol{list-style:none;}
+.sol li{display:flex;gap:9px;margin-bottom:8px;align-items:flex-start;font-size:.82rem;line-height:1.45;}
+.sn{min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.7rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;background:var(--navy);}
+.sn.r{background:var(--red);}
+.sn.o{background:var(--orange);}
+.sn.g{background:var(--green);}
+/* CLOSING */
+.closing{background:linear-gradient(160deg,#0D1B3E 0%,#1A3A5C 50%,#CC0000 100%);
+  border-radius:14px;min-height:65vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;padding:40px 24px;}
+.ck{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;
+  padding:14px 20px;min-width:110px;}
+.ck-val{font-size:1.4rem;font-weight:800;color:#FFD700;}
+.ck-lbl{font-size:.72rem;color:rgba(255,255,255,.75);margin-top:3px;}
+/* MKT SUB-TAB */
+.mkt-btn{padding:7px 14px;border:none;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer;transition:all .15s;}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="brand">🚗 <span>HONDA BÌNH ĐỊNH</span></div>
+  <div class="tabs">
+    <button class="tab active" onclick="go('p0',this)">📄 Bìa</button>
+    <button class="tab" onclick="go('p1',this)">📋 Tổng quan</button>
+    <button class="tab" onclick="go('p2',this)">🚗 Kinh doanh</button>
+    <button class="tab" onclick="go('p3',this)">🔧 Dịch vụ</button>
+    <button class="tab" onclick="go('p4',this)">🛡️ BH &amp; Active</button>
+    <button class="tab" onclick="go('p5',this)">💬 CSKH &amp; MKT</button>
+    <button class="tab" onclick="go('p6',this)">🌐 Thị trường</button>
+    <button class="tab" onclick="go('p7',this)">👥 NS &amp; KT</button>
+    <button class="tab" onclick="go('p8',this)">💡 Giải pháp T11</button>
+    <button class="tab" onclick="go('p9',this)">🏆 Kết</button>
+  </div>
+</div>
+<div class="content">
+
+<!-- P0 BÌA -->
+<div id="p0" class="panel active">
+  <div class="cover">
+    <div class="cv-logo">🚗</div>
+    <div class="cv-title">BÁO CÁO HOẠT ĐỘNG</div>
+    <div class="cv-sub">THÁNG 10/2026 &amp; KẾ HOẠCH THÁNG 11/2026</div>
+    <div class="cv-line"></div>
+    <div class="cv-info"><strong>HONDA Ô TÔ BÌNH ĐỊNH</strong><br>Trình Ban Giám đốc &nbsp;•&nbsp; 09/11/2026 &nbsp;•&nbsp; Bình Định, Việt Nam</div>
+    <div class="cv-tags">
+      <span class="cv-tag gold">📊 Báo cáo T10/2026</span>
+      <span class="cv-tag">🎯 KH T11/2026</span>
+      <span class="cv-tag">👤 Giám đốc Điều hành</span>
+      <span class="cv-tag">🔒 Nội bộ – Mật</span>
+    </div>
+  </div>
+</div>
+
+<!-- P1 TỔNG QUAN -->
+<div id="p1" class="panel">
+  <div class="ph"><div><div class="ph-title">📋 TỔNG QUAN ĐIỀU HÀNH – T10/2026</div><div class="ph-sub">Honda Ô tô Bình Định | Báo cáo BGĐ | ✅ Số liệu từ Excel xác nhận</div></div><div class="ph-right">09/11/2026<br><strong>T10/2026</strong></div></div>
+  <div class="sbar">
+    <div class="si"><div class="sv">16/34 xe</div><div class="sl">Xe bán T10</div></div>
+    <div class="si"><div class="sv">47.1%</div><div class="sl">KPI Kinh doanh</div></div>
+    <div class="si"><div class="sv">1.895/2.236 tr</div><div class="sl">DT DV T10</div></div>
+    <div class="si"><div class="sv">84.7%</div><div class="sl">KPI Dịch vụ</div></div>
+    <div class="si"><div class="sv">214/306 xe</div><div class="sl">KD Lũy kế 10T</div></div>
+    <div class="si"><div class="sv">22.814 tr</div><div class="sl">DT DV 10T</div></div>
+    <div class="si"><div class="sv">109.8%</div><div class="sl">KPI DV 10T</div></div>
+    <div class="si"><div class="sv">59</div><div class="sl">Nhân sự</div></div>
+  </div>
+  <div class="kg kg4">
+    <div class="kc r"><div class="kl">🚗 Bán xe T10</div><div class="kv">16 xe</div><div class="km">CT: 34 xe</div><div class="prog"><div class="pf" style="width:47%;background:var(--red)"></div></div><span class="kpct pr">47.1%</span></div>
+    <div class="kc o"><div class="kl">🔧 Phụ kiện T10</div><div class="kv">113 tr</div><div class="km">CT: 160 tr</div><div class="prog"><div class="pf" style="width:70.6%;background:var(--orange)"></div></div><span class="kpct po">70.6%</span></div>
+    <div class="kc g"><div class="kl">🛡️ BH thân vỏ T10</div><div class="kv">20 xe</div><div class="km">CT: 16 xe</div><div class="prog"><div class="pf" style="width:100%;background:var(--green)"></div></div><span class="kpct pg">125.0%</span></div>
+    <div class="kc o"><div class="kl">📊 DT Dịch vụ T10</div><div class="kv">1.895 tr</div><div class="km">CT: 2.236 tr</div><div class="prog"><div class="pf" style="width:84.7%;background:var(--orange)"></div></div><span class="kpct po">84.7%</span></div>
+  </div>
+  <div class="g2">
+    <div class="pnl"><div class="pnl-h nv">📋 Đánh giá tổng thể T10/2026</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Phòng/Ban</th><th>Trạng thái</th><th>Nhận xét chính</th></tr></thead>
+      <tbody>
+        <tr><td><b>Kinh doanh</b></td><td><span class="bdg bdg-r">🔴 CHƯA ĐẠT</span></td><td>Xe bán 47.1% T10 | 69.9% lũy kế 10T</td></tr>
+        <tr><td><b>Dịch vụ</b></td><td><span class="bdg bdg-o">🟡 MỘT PHẦN</span></td><td>DT 84.7%, PM 59.7%, BP 63.9%</td></tr>
+        <tr><td><b>CSKH</b></td><td><span class="bdg bdg-g">🟢 ĐẠT</span></td><td>VIN T10: 418/400 (104.5%)</td></tr>
+        <tr><td><b>Marketing</b></td><td><span class="bdg bdg-o">🟡 MỘT PHẦN</span></td><td>Facebook tốt; Zalo 0%, Hotline 40%</td></tr>
+        <tr><td><b>Nhân sự</b></td><td><span class="bdg bdg-g">🟢 ỔN ĐỊNH</span></td><td>59 người, không biến động T10</td></tr>
+        <tr><td><b>103Ki (7T)</b></td><td><span class="bdg bdg-r">⚠️ 47.9%</span></td><td>138/288 xe, HVN điều chỉnh 310→288</td></tr>
+      </tbody></table>
+    </div></div>
+    <div class="pnl"><div class="pnl-h r">📈 Lũy kế 10 Tháng 2026</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th class="r">Chỉ tiêu</th><th class="r">Thực hiện</th><th class="r">KPI</th><th class="r">% Đạt</th></tr></thead>
+      <tbody>
+        <tr><td>Xe bán 10T</td><td><b>214 xe</b></td><td>306 xe</td><td><span class="bdg bdg-r">69.9%</span></td></tr>
+        <tr><td>Phụ kiện 10T</td><td><b>2.462 tr</b></td><td>2.090 tr</td><td><span class="bdg bdg-g">117.8%</span></td></tr>
+        <tr><td>BH thân vỏ 10T</td><td><b>181 xe</b></td><td>197 xe</td><td><span class="bdg bdg-o">91.9%</span></td></tr>
+        <tr><td>DT DV 10T</td><td><b>22.814 tr</b></td><td>20.773 tr</td><td><span class="bdg bdg-g">109.8%</span></td></tr>
+        <tr><td>Active DV 10T</td><td><b>1.735 xe</b></td><td>2.125 xe</td><td><span class="bdg bdg-o">81.6%</span></td></tr>
+        <tr><td>VIN CSKH 10T</td><td><b>4.176 xe</b></td><td>4.180 xe</td><td><span class="bdg bdg-o">99.9%</span></td></tr>
+        <tr><td>103Ki (7T T4-T10)</td><td><b>138 xe</b></td><td>288 xe</td><td><span class="bdg bdg-r">47.9%</span></td></tr>
+      </tbody></table>
+    </div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h nv">📊 So sánh DT Dịch vụ 10T/2026 vs 10T/2025 — 2 màu: xám (2025) vs vàng (2026)</div>
+    <div class="pnl-b"><div style="height:200px"><canvas id="cYoY"></canvas></div></div>
+  </div>
+</div>
+
+<!-- P2 KINH DOANH -->
+<div id="p2" class="panel">
+  <div class="ph"><div><div class="ph-title">🚗 PHÒNG KINH DOANH – T10 &amp; LŨY KẾ 10T/2026</div><div class="ph-sub">✅ Số liệu từ sheet KINH DOANH</div></div><div class="ph-right"><strong style="color:#FFD700">⚠ KPI 47.1% – CHƯA ĐẠT</strong></div></div>
+  <div class="al al-r">⚠ <b>Bán xe T10 chỉ đạt 47.1% (16/34 xe)</b> – thấp nhất từ đầu năm. Lũy kế 10T: 69.9% (214/306). 49 xe tồn chưa HĐ.</div>
+  <div class="kg kg4">
+    <div class="kc r"><div class="kl">🚗 Bán xe T10</div><div class="kv">16/34 xe</div><div class="prog"><div class="pf" style="width:47%;background:var(--red)"></div></div><span class="kpct pr">47.1%</span></div>
+    <div class="kc o"><div class="kl">🔧 Phụ kiện T10</div><div class="kv">113/160 tr</div><div class="prog"><div class="pf" style="width:70.6%;background:var(--orange)"></div></div><span class="kpct po">70.6%</span></div>
+    <div class="kc g"><div class="kl">🛡️ BH thân vỏ T10</div><div class="kv">20/16 xe</div><div class="prog"><div class="pf" style="width:100%;background:var(--green)"></div></div><span class="kpct pg">125.0%</span></div>
+    <div class="kc r"><div class="kl">🗓 Xe bán 10T</div><div class="kv">214/306 xe</div><div class="prog"><div class="pf" style="width:69.9%;background:var(--red)"></div></div><span class="kpct pr">69.9%</span></div>
+  </div>
+  <div class="g2">
+    <div class="pnl"><div class="pnl-h r">📊 Bán xe T10 theo nhóm – CT vs TH (2 màu: xám CT + đỏ TH)</div>
+      <div class="pnl-b"><div style="height:220px"><canvas id="cKDNhom"></canvas></div></div>
+    </div>
+    <div class="pnl"><div class="pnl-h nv">🏪 Tồn kho xe T10 &amp; Lũy kế</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Chỉ tiêu</th><th>Giá trị</th></tr></thead>
+      <tbody>
+        <tr><td>Tồn đầu tháng 10</td><td><b>37 xe</b></td></tr>
+        <tr><td>Nhập tháng 10</td><td><b>29 xe</b></td></tr>
+        <tr><td>Xuất (bán) tháng 10</td><td><b>18 xe</b></td></tr>
+        <tr><td style="color:var(--red)"><b>Tồn cuối tháng 10</b></td><td style="color:var(--red)"><b>49 xe ⚠</b></td></tr>
+        <tr><td>Xe chưa có hợp đồng</td><td><b style="color:var(--red)">49 xe</b></td></tr>
+        <tr><td>LN bình quân/xe</td><td><b style="color:var(--green)">16,2 tr</b></td></tr>
+      </tbody></table>
+      <div class="al al-r" style="margin-top:8px;font-size:.78rem">CR-V RS HEV: tồn 75–114 ngày (3 xe) | CR-V LX HEV: 52 ngày</div>
+    </div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h nv">📊 Lũy kế 10T: Tổng PKD + từng sale (2 màu: xám CT + màu TH)</div>
+    <div class="pnl-b"><div style="height:240px"><canvas id="cKDSale"></canvas></div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h o">📊 Phụ kiện T10 từng sale (2 màu: xám CT + cam TH)</div>
+    <div class="pnl-b"><div style="height:200px"><canvas id="cPKSale"></canvas></div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h nv">📋 Tiến độ 103Ki T10 từng model</div><div class="pnl-b">
+    <table class="tbl"><thead><tr><th>Model</th><th>CT T10</th><th>TH T10</th><th>% Đạt T10</th><th>CT 7T</th><th>TH 7T</th><th>% Đạt 7T</th></tr></thead>
+    <tbody>
+      <tr><td>Civic</td><td>1</td><td>0</td><td><span class="bdg bdg-r">0%</span></td><td>4</td><td>1</td><td><span class="bdg bdg-r">25%</span></td></tr>
+      <tr><td>City</td><td>11</td><td>7</td><td><span class="bdg bdg-o">63.6%</span></td><td>59</td><td>47</td><td><span class="bdg bdg-o">79.7%</span></td></tr>
+      <tr><td>HR-V</td><td>15</td><td>6</td><td><span class="bdg bdg-r">40.0%</span></td><td>53</td><td>39</td><td><span class="bdg bdg-o">73.6%</span></td></tr>
+      <tr><td>BR-V</td><td>5</td><td>2</td><td><span class="bdg bdg-r">40.0%</span></td><td>23</td><td>19</td><td><span class="bdg bdg-g">82.6%</span></td></tr>
+      <tr><td>CR-V</td><td>7</td><td>2</td><td><span class="bdg bdg-r">28.6%</span></td><td>26</td><td>32</td><td><span class="bdg bdg-g">123.1%</span></td></tr>
+      <tr class="tot"><td><b>TỔNG</b></td><td><b>39</b></td><td><b>17</b></td><td><b style="color:var(--red)">43.6%</b></td><td><b>165</b></td><td><b>138</b></td><td><b style="color:var(--orange)">83.6%</b></td></tr>
+    </tbody></table>
+  </div></div>
+</div>
+
+<!-- P3 DỊCH VỤ -->
+<div id="p3" class="panel">
+  <div class="ph"><div><div class="ph-title">🔧 PHÒNG DỊCH VỤ – T10 &amp; LŨY KẾ 10T/2026</div><div class="ph-sub">✅ Số liệu từ sheet DỊCH VỤ</div></div><div class="ph-right"><strong style="color:#FFD700">🟡 DT 84.7% | 10T 109.8%</strong></div></div>
+  <div class="kg kg4">
+    <div class="kc o"><div class="kl">🚘 Tổng LX T10</div><div class="kv">593 lượt</div><div class="km">CT: 705</div><div class="prog"><div class="pf" style="width:84%;background:var(--orange)"></div></div><span class="kpct po">84.1%</span></div>
+    <div class="kc r"><div class="kl">🛢 LX PM T10</div><div class="kv">141 lượt</div><div class="km">CT: 236</div><div class="prog"><div class="pf" style="width:59.7%;background:var(--red)"></div></div><span class="kpct pr">59.7%</span></div>
+    <div class="kc o"><div class="kl">🔨 LX GR T10</div><div class="kv">292 lượt</div><div class="km">CT: 298</div><div class="prog"><div class="pf" style="width:98%;background:var(--orange)"></div></div><span class="kpct po">98.0%</span></div>
+    <div class="kc r"><div class="kl">🎨 LX BP T10</div><div class="kv">85 lượt</div><div class="km">CT: 133</div><div class="prog"><div class="pf" style="width:63.9%;background:var(--red)"></div></div><span class="kpct pr">63.9%</span></div>
+  </div>
+  <div class="g2">
+    <div class="pnl"><div class="pnl-h o">📊 DT Dịch vụ T10 – 2 màu: xám CT + vàng TH</div>
+      <div class="pnl-b"><div style="height:220px"><canvas id="cDVDT"></canvas></div></div>
+    </div>
+    <div>
+      <div class="pnl"><div class="pnl-h nv">🚐 PM Lưu động T10</div><div class="pnl-b">
+        <table class="tbl"><thead><tr><th>Khu vực</th><th>Lượt xe</th><th>DT T10 (tr)</th><th>LK 10T LX</th><th>LK 10T (tr)</th></tr></thead>
+        <tbody>
+          <tr><td>Phú Yên</td><td><b>60</b></td><td style="color:var(--green);font-weight:700">110</td><td>495</td><td style="color:var(--green)">914,7</td></tr>
+          <tr><td>Quảng Ngãi</td><td>15</td><td>43</td><td>57</td><td>172</td></tr>
+          <tr><td style="color:var(--red)">Hoài Nhơn</td><td style="color:var(--red)">0</td><td style="color:var(--red)">0</td><td>42</td><td>93</td></tr>
+          <tr class="tot"><td><b>Tổng T10</b></td><td><b>75</b></td><td><b style="color:var(--green)">153 tr</b></td><td><b>594</b></td><td><b style="color:var(--green)">1.179,7</b></td></tr>
+        </tbody></table>
+      </div></div>
+      <div class="pnl"><div class="pnl-h nv">📦 Kho PTPK cuối T10</div><div class="pnl-b">
+        <table class="tbl"><thead><tr><th>Loại hàng</th><th>Giá trị (tr)</th></tr></thead>
+        <tbody>
+          <tr><td>Tổng PTPK</td><td><b>1.985,2</b></td></tr>
+          <tr><td>Phụ tùng</td><td>1.358,2</td></tr>
+          <tr><td>Phụ kiện HVN</td><td>354,5</td></tr>
+          <tr><td>Nhớt, hóa chất</td><td>218,9</td></tr>
+          <tr><td style="color:var(--red)">Hàng khó bán (Mugne HVN)</td><td style="color:var(--red);font-weight:700">76,8 ⚠</td></tr>
+          <tr><td>Quà tặng + PK.HBD</td><td>842,6</td></tr>
+        </tbody></table>
+      </div></div>
+    </div>
+  </div>
+  <div class="pnl"><div class="pnl-h g">📋 DT DV chi tiết T10 &amp; Lũy kế 10T</div><div class="pnl-b">
+    <table class="tbl"><thead><tr><th class="g">Loại hình</th><th class="g">CT T10 (tr)</th><th class="g">TH T10 (tr)</th><th class="g">% Đạt</th><th class="g">TH LK 10T</th><th class="g">% 10T</th></tr></thead>
+    <tbody>
+      <tr><td>PM</td><td>830</td><td>798</td><td><span class="bdg bdg-o">96.1%</span></td><td>3.450</td><td><span class="bdg bdg-r">44.9%</span></td></tr>
+      <tr><td>GR</td><td>387</td><td>424</td><td><span class="bdg bdg-g">109.6%</span></td><td>11.472</td><td><span class="bdg bdg-g">318.7%</span></td></tr>
+      <tr><td>BP</td><td>774</td><td>522</td><td><span class="bdg bdg-r">67.4%</span></td><td>5.964</td><td><span class="bdg bdg-o">83.5%</span></td></tr>
+      <tr><td>PT bán lẻ</td><td>200</td><td>129</td><td><span class="bdg bdg-r">64.5%</span></td><td>1.272</td><td><span class="bdg bdg-r">63.6%</span></td></tr>
+      <tr><td>Tiền công</td><td>649</td><td>529</td><td><span class="bdg bdg-o">81.5%</span></td><td>5.821</td><td><span class="bdg bdg-o">96.3%</span></td></tr>
+      <tr class="tot"><td><b>TỔNG DV</b></td><td><b>2.236 tr</b></td><td><b>1.895 tr</b></td><td><b style="color:var(--orange)">84.7%</b></td><td><b>22.814 tr</b></td><td><b style="color:var(--green)">109.8%</b></td></tr>
+    </tbody></table>
+  </div></div>
+</div>
+
+<!-- P4 BH & ACTIVE -->
+<div id="p4" class="panel">
+  <div class="ph"><div><div class="ph-title">🛡️ BẢO HIỂM THÂN VỎ &amp; ACTIVE DV – T10 &amp; 10T/2026</div><div class="ph-sub">✅ Số liệu từ sheet DỊCH VỤ &amp; CSKH</div></div><div class="ph-right">T10/2026</div></div>
+  <div class="kg kg4">
+    <div class="kc g"><div class="kl">🛡️ BH bán T10</div><div class="kv">30 xe</div><div class="km">DT bán BH: 172,2 tr</div></div>
+    <div class="kc c"><div class="kl">💰 BT BH T10</div><div class="kv">444,6 tr</div><div class="km">Thu hộ bồi thường T10</div></div>
+    <div class="kc g"><div class="kl">🛡️ BH bán 10T</div><div class="kv">855 xe</div><div class="km">DT bán BH: 1.218 tr</div></div>
+    <div class="kc c"><div class="kl">💰 BT BH 10T</div><div class="kv">7.536 tr</div><div class="km">Tổng thu hộ 10T</div></div>
+  </div>
+  <div class="g2">
+    <div class="pnl"><div class="pnl-h nv">🛡️ BH thân vỏ T10 – Chi tiết từng công ty BH</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Đơn vị BH</th><th>Xe bán</th><th>DT bán (tr)</th><th>BT BH (tr)</th></tr></thead>
+      <tbody>
+        <tr><td><b>PJICO</b></td><td><b>9</b></td><td>61,4</td><td>36,1</td></tr>
+        <tr><td>Bảo Việt</td><td>2</td><td>15,5</td><td>46,5</td></tr>
+        <tr><td>BIDV</td><td>3</td><td>23,3</td><td>164,5</td></tr>
+        <tr><td>MIC</td><td>2</td><td>15,9</td><td>39,0</td></tr>
+        <tr><td>TASCO</td><td>3</td><td>2,2</td><td>93,2</td></tr>
+        <tr><td>Liberty</td><td>2</td><td>13,6</td><td>4,3</td></tr>
+        <tr><td>BSH</td><td>3</td><td>14,7</td><td>0,6</td></tr>
+        <tr><td>Hùng Vương</td><td>1</td><td>6,4</td><td>9,5</td></tr>
+        <tr><td>PVI</td><td>1</td><td>7,6</td><td>11,7</td></tr>
+        <tr><td>Bưu Điện</td><td>1</td><td>10,0</td><td>2,7</td></tr>
+        <tr class="tot"><td><b>TỔNG T10</b></td><td><b>30</b></td><td><b>172,2 tr</b></td><td><b style="color:var(--green)">444,6 tr</b></td></tr>
+      </tbody></table>
+    </div></div>
+    <div class="pnl"><div class="pnl-h r">📊 Active DV – 2 màu: xám HVN CT + đỏ HBD TH (10T/2026)</div>
+      <div class="pnl-b"><div style="height:220px"><canvas id="cActive"></canvas></div></div>
+    </div>
+  </div>
+  <div class="pnl"><div class="pnl-h nv">📋 Tỷ lệ Active theo tuổi xe 10T/2026</div><div class="pnl-b">
+    <table class="tbl"><thead><tr><th>Tuổi xe</th><th>Năm SX</th><th>HVN CT</th><th>HBD TH</th><th>Thiếu</th><th>% Đạt</th><th>Nhận xét</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>2026</td><td>214</td><td>214</td><td>0</td><td><span class="bdg bdg-g">100.0%</span></td><td>✅ Đạt</td></tr>
+      <tr><td>1</td><td>2025</td><td>253</td><td>251</td><td>2</td><td><span class="bdg bdg-g">99.2%</span></td><td>✅ Đạt</td></tr>
+      <tr><td>2</td><td>2024</td><td>268</td><td>240</td><td>28</td><td><span class="bdg bdg-o">89.5%</span></td><td>⚠ Chú ý</td></tr>
+      <tr><td>3</td><td>2023</td><td>222</td><td>222</td><td>0</td><td><span class="bdg bdg-g">100.0%</span></td><td>✅ Đạt</td></tr>
+      <tr><td>4</td><td>2022</td><td>251</td><td>215</td><td>36</td><td><span class="bdg bdg-o">85.8%</span></td><td>⚠ Chú ý</td></tr>
+      <tr><td>5</td><td>2021</td><td>195</td><td>148</td><td>47</td><td><span class="bdg bdg-r">76.1%</span></td><td>🔴 Thấp</td></tr>
+      <tr><td>6</td><td>2020</td><td>165</td><td>112</td><td>53</td><td><span class="bdg bdg-r">67.9%</span></td><td>🔴 Thấp</td></tr>
+      <tr><td>7</td><td>2019</td><td>294</td><td>181</td><td>113</td><td><span class="bdg bdg-r">61.6%</span></td><td>🔴 Thấp nhất</td></tr>
+      <tr><td>8</td><td>2018</td><td>231</td><td>134</td><td>97</td><td><span class="bdg bdg-r">58.0%</span></td><td>🔴 Rất thấp</td></tr>
+      <tr><td>9</td><td>2017</td><td>33</td><td>18</td><td>15</td><td><span class="bdg bdg-r">54.5%</span></td><td>Ít xe</td></tr>
+      <tr class="tot"><td><b>TỔNG</b></td><td></td><td><b>2.126</b></td><td><b>1.735</b></td><td><b style="color:var(--red)">390</b></td><td><b style="color:var(--orange)">81.6%</b></td><td><b>Thiếu 390 VIN</b></td></tr>
+    </tbody></table>
+  </div></div>
+</div>
+
+<!-- P5 CSKH & MKT -->
+<div id="p5" class="panel">
+  <div class="ph"><div><div class="ph-title">💬 CSKH &amp; MARKETING – T10/2026</div><div class="ph-sub">✅ Số liệu từ sheet CSKH &amp; MAKETING</div></div><div class="ph-right">T10/2026</div></div>
+  <div class="kg kg4">
+    <div class="kc g"><div class="kl">🚗 VIN xe T10</div><div class="kv">418 xe</div><div class="km">CT: 400 xe</div><div class="prog"><div class="pf" style="width:100%;background:var(--green)"></div></div><span class="kpct pg">104.5%</span></div>
+    <div class="kc c"><div class="kl">📊 VIN lũy kế 10T</div><div class="kv">4.176 xe</div><div class="km">CT: 4.180 xe</div><div class="prog"><div class="pf" style="width:99.9%;background:var(--cyan)"></div></div><span class="kpct" style="background:#CFFAFE;color:#0E7490">99.9%</span></div>
+    <div class="kc g"><div class="kl">🤝 Khen ngợi T10</div><div class="kv">32</div><div class="km">Lũy kế 10T: 231</div></div>
+    <div class="kc r"><div class="kl">⚠️ Khiếu nại T10</div><div class="kv">12</div><div class="km">Lũy kế 10T: 57</div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="pnl"><div class="pnl-h g">📋 UIO &amp; Active CSKH T10/2026</div><div class="pnl-b">
+        <table class="tbl"><thead><tr><th>Tỉnh</th><th>UIO (xe)</th><th>Active (xe)</th><th>Tỷ lệ (%)</th></tr></thead>
+        <tbody>
+          <tr><td>Bình Định</td><td>1.890</td><td>1.249</td><td><span class="bdg bdg-o">66.1%</span></td></tr>
+          <tr><td>Phú Yên</td><td>983</td><td>435</td><td><span class="bdg bdg-r">44.3%</span></td></tr>
+          <tr class="tot"><td><b>Tổng</b></td><td><b>2.873</b></td><td><b>1.684</b></td><td><b style="color:var(--orange)">58.6%</b></td></tr>
+        </tbody></table>
+      </div></div>
+      <div class="pnl"><div class="pnl-h nv">⭐ Chất lượng SC T10</div><div class="pnl-b">
+        <table class="tbl"><thead><tr><th>Phân loại</th><th>T10</th><th>Lũy kế 10T</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--green);font-weight:700">🌟 Khen ngợi</td><td style="color:var(--green);font-weight:700">32</td><td style="color:var(--green);font-weight:700">231</td></tr>
+          <tr><td style="color:var(--red)">⚠️ Khiếu nại (tổng)</td><td style="color:var(--red);font-weight:700">12</td><td style="color:var(--red);font-weight:700">57</td></tr>
+          <tr><td>&nbsp;&nbsp;- Chất lượng SC</td><td>7</td><td>42</td></tr>
+          <tr><td>&nbsp;&nbsp;- Chuyên môn KTV</td><td>1</td><td>12</td></tr>
+          <tr><td>&nbsp;&nbsp;- Vệ sinh xe &amp; khác</td><td>4</td><td>13</td></tr>
+        </tbody></table>
+      </div></div>
+    </div>
+    <div class="pnl"><div class="pnl-h p">📣 Marketing – Kết quả T10/2026</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Kênh / Chỉ tiêu</th><th>KH T10</th><th>TH T10</th><th>% Đạt</th></tr></thead>
+      <tbody>
+        <tr><td>Chi phí QC Facebook (đ)</td><td>11.000.000</td><td>11.775.873</td><td><span class="bdg bdg-g">107.1%</span></td></tr>
+        <tr><td>Lượt người xem</td><td>173.551</td><td style="color:var(--green);font-weight:700">569.524</td><td><span class="bdg bdg-g">328.2%</span></td></tr>
+        <tr><td>Lượt tương tác</td><td>6.318</td><td style="color:var(--green);font-weight:700">12.928</td><td><span class="bdg bdg-g">204.6%</span></td></tr>
+        <tr><td>Lead (SĐT để lại)</td><td>11</td><td style="color:var(--green);font-weight:700">28</td><td><span class="bdg bdg-g">254.5%</span></td></tr>
+        <tr><td>Fanpage (bài đăng)</td><td>26</td><td>41</td><td><span class="bdg bdg-g">157.7%</span></td></tr>
+        <tr><td>Tiktok (bài đăng)</td><td>3</td><td>3</td><td><span class="bdg bdg-g">100.0%</span></td></tr>
+        <tr><td>Website (bài đăng)</td><td>3</td><td>2</td><td><span class="bdg bdg-o">66.7%</span></td></tr>
+        <tr><td>Khách đến Showroom</td><td>15</td><td style="color:var(--red)">10</td><td><span class="bdg bdg-r">66.7%</span></td></tr>
+        <tr><td>Hotline (cuộc gọi)</td><td>5</td><td style="color:var(--red)">2</td><td><span class="bdg bdg-r">40.0%</span></td></tr>
+        <tr><td style="color:var(--red)">Zalo OA (bài đăng)</td><td>3</td><td style="color:var(--red);font-weight:700">0</td><td><span class="bdg bdg-r">0.0% ⚠</span></td></tr>
+        <tr><td style="color:var(--red)">Video dịch vụ</td><td>1</td><td style="color:var(--red);font-weight:700">0</td><td><span class="bdg bdg-r">0.0% ⚠</span></td></tr>
+        <tr class="tot"><td><b>Khách ký HĐ từ MKT</b></td><td>—</td><td><b style="color:var(--green)">3,5 xe</b></td><td>—</td></tr>
+      </tbody></table>
+    </div></div>
+  </div>
+</div>
+
+<!-- P6 THỊ TRƯỜNG -->
+<div id="p6" class="panel">
+  <div class="ph">
+    <div><div class="ph-title">🌐 THỊ TRƯỜNG – Toàn quốc, Gia Lai, Đắk Lắk &amp; 8 Vùng Honda</div>
+    <div class="ph-sub">✅ Toàn bộ số liệu xác nhận từ file Excel Sheet_THỊ_PHẦN.xlsx | Thứ tự theo TTL 103Ki giảm dần</div></div>
+    <div class="ph-right">103Ki 10T/2026</div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+    <button onclick="showMkt('mkt-tq',this)" id="btn-mkt-tq" class="mkt-btn" style="background:#1A2744;color:#FFD700">✅ 🇻🇳 Toàn quốc</button>
+    <button onclick="showMkt('mkt-gl',this)" id="btn-mkt-gl" class="mkt-btn" style="background:#E5E7EB;color:#374151">✅ 🏔 Gia Lai</button>
+    <button onclick="showMkt('mkt-dk',this)" id="btn-mkt-dk" class="mkt-btn" style="background:#E5E7EB;color:#374151">✅ 🌿 Đắk Lắk</button>
+    <button onclick="showMkt('mkt-vung',this)" id="btn-mkt-vung" class="mkt-btn" style="background:#E5E7EB;color:#374151">✅ 🗺 8 Vùng Honda</button>
+  </div>
+
+  <!-- TOÀN QUỐC -->
+  <div id="mkt-tq" class="mkt-section">
+    <div class="kg kg4" style="margin-bottom:12px">
+      <div class="kc r"><div class="kl">🔴 VinFast TTL 103Ki</div><div class="kv">128.735 xe</div><div class="km">MKS: 46.79% | T10: 23.658 xe</div></div>
+      <div class="kc b"><div class="kl">🔵 Toyota TTL 103Ki</div><div class="kv">36.729 xe</div><div class="km">MKS: 13.35% | #2</div></div>
+      <div class="kc r"><div class="kl">🔴 Honda TTL 103Ki</div><div class="kv">11.585 xe</div><div class="km">MKS: 4.21% | #8/12 hãng</div></div>
+      <div class="kc o"><div class="kl">📉 Tổng TT 103Ki</div><div class="kv">275.129 xe</div><div class="km">vs 102Ki: 474.466 (giảm 42%)</div></div>
+    </div>
+    <div class="pnl"><div class="pnl-h nv">📊 Thị phần hãng xe Toàn quốc – 103Ki 10T/2026 (đa màu hãng xe — theo TTL giảm dần)</div>
+      <div class="pnl-b"><div style="height:280px"><canvas id="cTQHang"></canvas></div></div>
+    </div>
+    <div class="pnl"><div class="pnl-h nv">📋 Bảng thị phần Toàn quốc – ✅ Từ Excel (thứ tự TTL 103Ki giảm dần)</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Hãng xe</th><th>T10 (xe)</th><th>MKS T10</th><th>TTL 103Ki (xe)</th><th>MKS 103Ki</th><th>12 Months</th><th>MKS 12M</th><th>Vị trí</th></tr></thead>
+      <tbody>
+        <tr><td><b style="color:#EF4444">VinFast</b></td><td><b>23.658</b></td><td><b style="color:#EF4444">51.09%</b></td><td><b>128.735</b></td><td><b style="color:#EF4444">46.79%</b></td><td>215.889</td><td>42.55%</td><td><span class="bdg bdg-r">#1</span></td></tr>
+        <tr><td>Toyota</td><td>5.174</td><td>11.17%</td><td>36.729</td><td>13.35%</td><td>65.647</td><td>12.94%</td><td><span class="bdg bdg-o">#2</span></td></tr>
+        <tr><td>Mitsubishi</td><td>2.322</td><td>5.02%</td><td>19.013</td><td>6.91%</td><td>42.323</td><td>8.34%</td><td>#3</td></tr>
+        <tr><td>Kia</td><td>2.554</td><td>5.52%</td><td>15.578</td><td>5.66%</td><td>30.130</td><td>5.94%</td><td>#4</td></tr>
+        <tr><td>Mazda</td><td>2.458</td><td>5.31%</td><td>15.253</td><td>5.54%</td><td>30.943</td><td>6.10%</td><td>#5</td></tr>
+        <tr><td>Hyundai</td><td>2.061</td><td>4.45%</td><td>14.184</td><td>5.16%</td><td>32.887</td><td>6.48%</td><td>#6</td></tr>
+        <tr><td>Ford</td><td>1.914</td><td>4.13%</td><td>12.126</td><td>4.41%</td><td>25.339</td><td>4.99%</td><td>#7</td></tr>
+        <tr><td><b style="color:var(--red)">Honda ★</b></td><td><b>1.671</b></td><td><b style="color:var(--red)">3.61%</b></td><td><b>11.585</b></td><td><b style="color:var(--red)">4.21%</b></td><td>24.021</td><td>4.73%</td><td><span class="bdg bdg-r">#8</span></td></tr>
+        <tr><td>BYD</td><td>598</td><td>1.29%</td><td>3.495</td><td>1.27%</td><td>5.400</td><td>1.06%</td><td>#9</td></tr>
+        <tr><td>Suzuki</td><td>210</td><td>0.45%</td><td>1.727</td><td>0.63%</td><td>3.771</td><td>0.74%</td><td>#10</td></tr>
+        <tr><td>MG</td><td>520</td><td>1.12%</td><td>2.168</td><td>0.79%</td><td>5.101</td><td>1.01%</td><td>#11</td></tr>
+        <tr><td>Khác</td><td>3.161</td><td>6.83%</td><td>15.536</td><td>5.65%</td><td>46.473</td><td>9.16%</td><td>—</td></tr>
+        <tr class="tot"><td><b>TỔNG TT</b></td><td><b>46.301</b></td><td><b>100%</b></td><td><b>275.129</b></td><td><b>100%</b></td><td><b>507.424</b></td><td><b>100%</b></td><td>—</td></tr>
+      </tbody></table>
+    </div></div>
+  </div>
+
+  <!-- GIA LAI -->
+  <div id="mkt-gl" class="mkt-section" style="display:none">
+    <div class="al al-o">📌 <b>Nhận diện tab:</b> Sheet "Sheet1" — Nhận diện qua Row 1: "BẢNG SỐ LIỆU SO SÁNH THỊ PHẦN CÁC HÃNG XE". <b>Thứ tự đúng (TTL 103Ki giảm dần): VF(1) &gt; Toyota(2) &gt; Mitsubishi(3) &gt; Kia(4) &gt; Mazda(5) &gt; Ford(6) &gt; Hyundai(7) &gt; Honda(8)</b></div>
+    <div class="kg kg4" style="margin-bottom:12px">
+      <div class="kc b"><div class="kl">🚗 Tổng TT Gia Lai T10</div><div class="kv">997 xe</div><div class="km">TTL 103Ki: 6.092 xe</div></div>
+      <div class="kc r"><div class="kl">🔴 VinFast T10</div><div class="kv">486 xe</div><div class="km">MKS T10: 48.75% – #1</div></div>
+      <div class="kc r"><div class="kl">🔴 Honda T10</div><div class="kv">35 xe</div><div class="km">MKS T10: 3.51% – Thứ 8/12</div></div>
+      <div class="kc o"><div class="kl">📊 Honda TTL 103Ki</div><div class="kv">250 xe</div><div class="km">MKS TTL: 4.10% | 12M: 4.71%</div></div>
+    </div>
+    <div class="g2">
+      <div class="pnl"><div class="pnl-h nv">📊 Thị phần Gia Lai T10/2026 – Đa màu theo hãng (TTL giảm dần)</div>
+        <div class="pnl-b"><div style="height:260px"><canvas id="cGiaLai"></canvas></div></div>
+      </div>
+      <div class="pnl"><div class="pnl-h nv">📊 MKS Honda Gia Lai – Xu hướng 103Ki (1 màu vàng)</div>
+        <div class="pnl-b"><div style="height:200px"><canvas id="cGLTrend"></canvas></div>
+          <div class="al al-o" style="margin-top:8px;font-size:.8rem">⚠ Honda Gia Lai T10: <b>3.51% MKS</b> – thấp hơn TB 103Ki (4.10%). Honda đứng <b>thứ 8/12 hãng</b>. Mitsubishi (8.68%) và Kia (7.52%) cạnh tranh mạnh hơn Honda tại Gia Lai.</div>
+        </div>
+      </div>
+    </div>
+    <div class="pnl"><div class="pnl-h nv">📋 Bảng Gia Lai đầy đủ – ✅ Từ Excel (thứ tự TTL 103Ki giảm dần)</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Hãng xe</th><th>T10 (xe)</th><th>MKS T10</th><th>TTL 103Ki (xe)</th><th>MKS 103Ki</th><th>12 Months</th><th>MKS 12M</th><th>Vị trí TTL</th></tr></thead>
+      <tbody>
+        <tr><td><b style="color:#EF4444">VinFast</b></td><td><b>486</b></td><td><b style="color:#EF4444">48.75%</b></td><td>2.707</td><td>44.44%</td><td>4.070</td><td>39.29%</td><td><span class="bdg bdg-r">#1</span></td></tr>
+        <tr><td>Toyota</td><td>90</td><td>9.03%</td><td>639</td><td>10.49%</td><td>1.123</td><td>10.84%</td><td><span class="bdg bdg-o">#2</span></td></tr>
+        <tr><td>Mitsubishi</td><td>62</td><td>6.22%</td><td>529</td><td>8.68%</td><td>1.052</td><td>10.16%</td><td>#3</td></tr>
+        <tr><td>Kia</td><td>67</td><td>6.72%</td><td>458</td><td>7.52%</td><td>855</td><td>8.25%</td><td>#4</td></tr>
+        <tr><td>Mazda</td><td>62</td><td>6.22%</td><td>390</td><td>6.40%</td><td>690</td><td>6.66%</td><td>#5</td></tr>
+        <tr><td>Ford</td><td>57</td><td>5.72%</td><td>336</td><td>5.52%</td><td>597</td><td>5.76%</td><td>#6</td></tr>
+        <tr><td>Hyundai</td><td>47</td><td>4.71%</td><td>330</td><td>5.42%</td><td>702</td><td>6.78%</td><td>#7</td></tr>
+        <tr><td><b style="color:var(--red)">Honda ★</b></td><td><b style="color:var(--red)">35</b></td><td><b style="color:var(--red)">3.51%</b></td><td><b style="color:var(--red)">250</b></td><td><b style="color:var(--red)">4.10%</b></td><td>488</td><td>4.71%</td><td><span class="bdg bdg-r">#8</span></td></tr>
+        <tr><td>BYD</td><td>10</td><td>1.00%</td><td>68</td><td>1.12%</td><td>106</td><td>1.02%</td><td>#9</td></tr>
+        <tr><td>Suzuki</td><td>8</td><td>0.80%</td><td>60</td><td>0.98%</td><td>105</td><td>1.01%</td><td>#10</td></tr>
+        <tr><td>MG</td><td>11</td><td>1.10%</td><td>56</td><td>0.92%</td><td>129</td><td>1.25%</td><td>#11</td></tr>
+        <tr><td>Khác</td><td>56</td><td>5.62%</td><td>269</td><td>4.42%</td><td>442</td><td>4.27%</td><td>—</td></tr>
+        <tr class="tot"><td><b>TỔNG TT Gia Lai</b></td><td><b>997</b></td><td><b>100%</b></td><td><b>6.092</b></td><td><b>100%</b></td><td><b>10.359</b></td><td><b>100%</b></td><td>—</td></tr>
+      </tbody></table>
+    </div></div>
+  </div>
+
+  <!-- ĐẮK LẮK -->
+  <div id="mkt-dk" class="mkt-section" style="display:none">
+    <div class="al al-o">📌 <b>Thứ tự đúng (TTL 103Ki giảm dần): VF(1) &gt; Toyota(2) &gt; Kia(3) &gt; Mitsubishi(4) &gt; Hyundai(5) &gt; Mazda(6) &gt; Ford(7) &gt; Honda(8)</b> — Khác với Gia Lai: Kia #3 trên Mitsubishi #4 tại Đắk Lắk</div>
+    <div class="kg kg4" style="margin-bottom:12px">
+      <div class="kc b"><div class="kl">🚗 Tổng TT Đắk Lắk T10</div><div class="kv">1.235 xe</div><div class="km">TTL 103Ki: 7.419 xe</div></div>
+      <div class="kc r"><div class="kl">🔴 VinFast T10</div><div class="kv">485 xe</div><div class="km">MKS T10: 39.27% – #1</div></div>
+      <div class="kc r"><div class="kl">🔴 Honda T10</div><div class="kv">47 xe</div><div class="km">MKS T10: 3.81% – Thứ 8/12</div></div>
+      <div class="kc o"><div class="kl">📊 Honda TTL 103Ki</div><div class="kv">304 xe</div><div class="km">MKS TTL: 4.10% | 12M: 4.33%</div></div>
+    </div>
+    <div class="g2">
+      <div class="pnl"><div class="pnl-h nv">📊 Thị phần Đắk Lắk T10/2026 – Đa màu theo hãng (TTL giảm dần)</div>
+        <div class="pnl-b"><div style="height:260px"><canvas id="cDakLak"></canvas></div></div>
+      </div>
+      <div class="pnl"><div class="pnl-h nv">📊 MKS Honda Đắk Lắk – Xu hướng 103Ki (1 màu vàng)</div>
+        <div class="pnl-b"><div style="height:200px"><canvas id="cDKTrend"></canvas></div>
+          <div class="al al-o" style="margin-top:8px;font-size:.8rem">⚠ Honda Đắk Lắk T10: <b>3.81% MKS</b> – thấp hơn TB. Toyota (13.37%) và Kia (9.35%) mạnh. Honda đứng <b>thứ 8/12 hãng</b>. Áp lực cạnh tranh cao từ Kia và Mitsubishi.</div>
+        </div>
+      </div>
+    </div>
+    <div class="pnl"><div class="pnl-h nv">📋 Bảng Đắk Lắk đầy đủ – ✅ Từ Excel (thứ tự TTL 103Ki giảm dần)</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Hãng xe</th><th>T10 (xe)</th><th>MKS T10</th><th>TTL 103Ki (xe)</th><th>MKS 103Ki</th><th>12 Months</th><th>MKS 12M</th><th>Vị trí TTL</th></tr></thead>
+      <tbody>
+        <tr><td><b style="color:#EF4444">VinFast</b></td><td><b>485</b></td><td><b style="color:#EF4444">39.27%</b></td><td>3.051</td><td>41.12%</td><td>4.932</td><td>35.67%</td><td><span class="bdg bdg-r">#1</span></td></tr>
+        <tr><td>Toyota</td><td>152</td><td>12.31%</td><td>992</td><td>13.37%</td><td>1.838</td><td>13.29%</td><td><span class="bdg bdg-o">#2</span></td></tr>
+        <tr><td>Kia</td><td>129</td><td>10.44%</td><td>694</td><td>9.35%</td><td>1.344</td><td>9.72%</td><td>#3</td></tr>
+        <tr><td>Mitsubishi</td><td>78</td><td>6.32%</td><td>569</td><td>7.67%</td><td>1.246</td><td>9.01%</td><td>#4</td></tr>
+        <tr><td>Hyundai</td><td>76</td><td>6.15%</td><td>502</td><td>6.77%</td><td>1.185</td><td>8.57%</td><td>#5</td></tr>
+        <tr><td>Mazda</td><td>92</td><td>7.45%</td><td>430</td><td>5.80%</td><td>886</td><td>6.41%</td><td>#6</td></tr>
+        <tr><td>Ford</td><td>80</td><td>6.48%</td><td>417</td><td>5.62%</td><td>870</td><td>6.29%</td><td>#7</td></tr>
+        <tr><td><b style="color:var(--red)">Honda ★</b></td><td><b style="color:var(--red)">47</b></td><td><b style="color:var(--red)">3.81%</b></td><td><b style="color:var(--red)">304</b></td><td><b style="color:var(--red)">4.10%</b></td><td>599</td><td>4.33%</td><td><span class="bdg bdg-r">#8</span></td></tr>
+        <tr><td>BYD</td><td>11</td><td>0.89%</td><td>73</td><td>0.98%</td><td>112</td><td>0.81%</td><td>#9</td></tr>
+        <tr><td>Suzuki</td><td>7</td><td>0.57%</td><td>68</td><td>0.92%</td><td>148</td><td>1.07%</td><td>#10</td></tr>
+        <tr><td>MG</td><td>14</td><td>1.13%</td><td>40</td><td>0.54%</td><td>127</td><td>0.92%</td><td>#11</td></tr>
+        <tr><td>Khác</td><td>64</td><td>5.18%</td><td>279</td><td>3.76%</td><td>538</td><td>3.89%</td><td>—</td></tr>
+        <tr class="tot"><td><b>TỔNG TT Đắk Lắk</b></td><td><b>1.235</b></td><td><b>100%</b></td><td><b>7.419</b></td><td><b>100%</b></td><td><b>13.825</b></td><td><b>100%</b></td><td>—</td></tr>
+      </tbody></table>
+    </div></div>
+  </div>
+
+  <!-- 8 VÙNG -->
+  <div id="mkt-vung" class="mkt-section" style="display:none">
+    <div class="kg kg4" style="margin-bottom:12px">
+      <div class="kc r"><div class="kl">Honda 102Ki – Tổng</div><div class="kv">28.007 xe</div><div class="km">Trên 474.466 xe toàn TT</div></div>
+      <div class="kc r"><div class="kl">Honda 103Ki – Tổng</div><div class="kv">11.585 xe</div><div class="km">Trên 275.129 xe toàn TT</div></div>
+      <div class="kc o"><div class="kl">MKS Honda 102Ki</div><div class="kv">5.85%</div><div class="km">Trung bình 8 vùng</div></div>
+      <div class="kc r"><div class="kl">MKS Honda 103Ki</div><div class="kv">4.21%</div><div class="km">Giảm ▼1.64% so 102Ki</div></div>
+    </div>
+    <div class="pnl"><div class="pnl-h nv">📊 MKS Honda 10T: 102Ki vs 103Ki theo 8 vùng (%) — 2 màu: xám 102Ki + vàng 103Ki</div>
+      <div class="pnl-b"><div style="height:260px"><canvas id="cMKS"></canvas></div></div>
+    </div>
+    <div class="pnl"><div class="pnl-h nv">📋 Bảng số liệu 8 vùng – ✅ Từ Excel</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Vùng</th><th>H.102Ki (xe)</th><th>Tổng TT 102Ki</th><th>MKS 102Ki</th><th>H.103Ki (xe)</th><th>Tổng TT 103Ki</th><th>MKS 103Ki</th><th>Chênh lệch</th></tr></thead>
+      <tbody>
+        <tr><td>HN</td><td>3.501</td><td>71.873</td><td>4.87%</td><td>1.495</td><td>38.672</td><td>3.87%</td><td><span class="bdg bdg-r">▼1.00%</span></td></tr>
+        <tr><td>HCM</td><td>3.322</td><td>59.125</td><td>5.62%</td><td>1.548</td><td>36.740</td><td>4.21%</td><td><span class="bdg bdg-r">▼1.41%</span></td></tr>
+        <tr><td>Northwest</td><td>2.165</td><td>38.971</td><td>5.56%</td><td>837</td><td>22.161</td><td>3.78%</td><td><span class="bdg bdg-r">▼1.78%</span></td></tr>
+        <tr><td>Northeast</td><td>6.414</td><td>107.842</td><td>5.95%</td><td>2.437</td><td>62.155</td><td>3.92%</td><td><span class="bdg bdg-r">▼2.03%</span></td></tr>
+        <tr style="background:#FFF5F5"><td><b>Central S ★HBDH</b></td><td><b>2.570</b></td><td><b>43.511</b></td><td><b>5.91%</b></td><td><b>1.096</b></td><td><b>26.782</b></td><td><b>4.09%</b></td><td><span class="bdg bdg-r">▼1.82%</span></td></tr>
+        <tr><td>Central N</td><td>5.877</td><td>82.583</td><td>7.12%</td><td>2.273</td><td>46.864</td><td>4.85%</td><td><span class="bdg bdg-r">▼2.27%</span></td></tr>
+        <tr><td>Southeast</td><td>1.906</td><td>33.260</td><td>5.73%</td><td>841</td><td>17.940</td><td>4.69%</td><td><span class="bdg bdg-r">▼1.04%</span></td></tr>
+        <tr><td>Mekong</td><td>2.252</td><td>37.301</td><td>6.04%</td><td>1.058</td><td>23.815</td><td>4.44%</td><td><span class="bdg bdg-r">▼1.60%</span></td></tr>
+        <tr class="tot"><td><b>TỔNG CẢ NƯỚC</b></td><td><b>28.007</b></td><td><b>474.466</b></td><td><b>5.85%</b></td><td><b>11.585</b></td><td><b>275.129</b></td><td><b style="color:var(--red)">4.21%</b></td><td><span class="bdg bdg-r">▼1.64%</span></td></tr>
+      </tbody></table>
+      <div class="al al-o" style="margin-top:8px">📌 MKS Honda 103Ki giảm đồng loạt tại cả 8 vùng. Vùng giảm mạnh nhất: Central N (▼2.27%), Northeast (▼2.03%). <b>HBDH thuộc Central S: 4.09%</b> (▼1.82% so 102Ki).</div>
+    </div></div>
+    <div class="pnl"><div class="pnl-h nv">📊 Số xe Honda 10T 102Ki vs 103Ki – 8 vùng (2 màu: xám 102Ki + vàng 103Ki)</div>
+      <div class="pnl-b"><div style="height:230px"><canvas id="cHondaVung"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- P7 NS & KT -->
+<div id="p7" class="panel">
+  <div class="ph"><div><div class="ph-title">👥 NHÂN SỰ, ĐÀO TẠO &amp; KẾ TOÁN – T10/2026</div><div class="ph-sub">✅ Số liệu từ sheet HCNS &amp; KE TOAN</div></div><div class="ph-right">T10/2026</div></div>
+  <div class="kg kg4">
+    <div class="kc g"><div class="kl">👥 Tổng nhân sự</div><div class="kv">59</div><div class="km">Ổn định T10</div></div>
+    <div class="kc r"><div class="kl">🚗 Phòng Kinh doanh</div><div class="kv">16</div><div class="km">Không biến động</div></div>
+    <div class="kc o"><div class="kl">🔧 Phòng Dịch vụ</div><div class="kv">27</div><div class="km">Không biến động</div></div>
+    <div class="kc b"><div class="kl">🏢 HCNS + Gián tiếp</div><div class="kv">16</div><div class="km">BGĐ:1, HCNS:8, GT:7</div></div>
+  </div>
+  <div class="g2">
+    <div class="pnl"><div class="pnl-h nv">📋 Biến động nhân sự T10/2026</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th>Phòng/Bộ phận</th><th>Đầu kỳ</th><th>NS tăng</th><th>NS giảm</th><th>Cuối kỳ</th></tr></thead>
+      <tbody>
+        <tr><td>Ban Giám đốc</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>Phòng HCNS</td><td>8</td><td>0</td><td>0</td><td>8</td></tr>
+        <tr><td>Phòng Kinh doanh</td><td>16</td><td>0</td><td>0</td><td>16</td></tr>
+        <tr><td>Phòng Dịch vụ</td><td>27</td><td>0</td><td>0</td><td>27</td></tr>
+        <tr><td>Bộ phận GT khác</td><td>7</td><td>0</td><td>0</td><td>7</td></tr>
+        <tr class="tot"><td><b>TỔNG</b></td><td><b>59</b></td><td><b style="color:var(--green)">0</b></td><td><b style="color:var(--green)">0</b></td><td><b style="color:var(--green)">59</b></td></tr>
+      </tbody></table>
+      <div class="al al-g" style="margin-top:8px">✅ Nhân sự ổn định hoàn toàn trong tháng 10. Lũy kế 10T: Tăng 15, giảm 16, net -1 người.</div>
+    </div></div>
+    <div class="pnl"><div class="pnl-h r">💰 Kế toán – Công nợ T10/2026</div><div class="pnl-b">
+      <table class="tbl"><thead><tr><th class="r">Nhóm nợ</th><th class="r">Số tiền (tr)</th><th class="r">Số khoản</th><th class="r">Trạng thái</th></tr></thead>
+      <tbody>
+        <tr><td>Tổng phải thu</td><td><b>421,4</b></td><td>—</td><td><span class="bdg bdg-b">Theo dõi</span></td></tr>
+        <tr><td>Chưa đến hạn</td><td>121,7</td><td>—</td><td><span class="bdg bdg-g">Bình thường</span></td></tr>
+        <tr><td>Nợ 1-30 ngày</td><td>110,5</td><td>12</td><td><span class="bdg bdg-o">Chú ý</span></td></tr>
+        <tr><td style="color:#D97706;font-weight:700">Nợ 31-60 ngày</td><td style="color:#D97706;font-weight:700">154,9</td><td>5</td><td><span class="bdg bdg-o">⚠ Thúc thu ngay</span></td></tr>
+        <tr><td style="color:var(--red);font-weight:700">Nợ trên 90 ngày</td><td style="color:var(--red);font-weight:700">34,3</td><td>1</td><td><span class="bdg bdg-r">🔴 Nguy cơ mất</span></td></tr>
+      </tbody></table>
+      <div class="al al-r" style="margin-top:8px;font-size:.78rem">⚠ <b>5 khoản 31-60 ngày: 154,9 tr</b> – Phải thu xong trong T11<br>🔴 <b>1 khoản &gt;90 ngày: 34,3 tr</b> – Nguy cơ khó thu, cần phương án xử lý</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- P8 GIẢI PHÁP -->
+<div id="p8" class="panel">
+  <div class="ph"><div><div class="ph-title">💡 GIẢI PHÁP &amp; KẾ HOẠCH THÁNG 11/2026</div><div class="ph-sub">Ưu/Nhược điểm – Giải pháp cụ thể cho Trưởng bộ phận</div></div><div class="ph-right">KH T11/2026</div></div>
+  <div class="kg kg4">
+    <div class="kc c"><div class="kl">🚘 KH LX DV T11</div><div class="kv">613 lượt</div><div class="km">PM:276 | GR:185 | BP:124</div></div>
+    <div class="kc b"><div class="kl">💰 KH DT DV T11</div><div class="kv">1.873 tr</div><div class="km">Tiền công: 577 tr</div></div>
+    <div class="kc g"><div class="kl">📋 KH VIN CSKH T11</div><div class="kv">400 xe</div><div class="km">BH:200 | Ngoài BH:200</div></div>
+    <div class="kc o"><div class="kl">🏕 PM Mobile T11</div><div class="kv">70 xe</div><div class="km">Phú Yên</div></div>
+  </div>
+  <div class="g3">
+    <div class="pnl"><div class="pnl-h r">🚗 PHÒNG KINH DOANH</div><div class="pnl-b">
+      <div class="al al-g" style="margin-bottom:8px"><b>✅ Ưu điểm:</b><br>• Phụ kiện 10T: 117.8% (vượt CT 372 tr)<br>• BH thân vỏ T10: 125% (20/16 xe)<br>• LN bình quân/xe: 16,2 tr<br>• Nhóm 3: 58.3% – cao nhất T10; CR-V 7T: 123.1%</div>
+      <div class="al al-r" style="margin-bottom:8px"><b>❌ Nhược điểm:</b><br>• Xe bán T10: 47.1% – thấp nhất từ đầu năm<br>• 103Ki T10: 43.6%; 7T: 83.6%<br>• 49 xe tồn chưa HĐ; CRV HEV tồn 75-114 ngày<br>• Nhóm 1,2 đạt dưới 42%; lead chưa xử lý nhanh</div>
+      <b style="color:var(--red)">🎯 Giải pháp T11:</b>
+      <ul class="sol" style="margin-top:7px">
+        <li><div class="sn r">1</div><div>TPKD giao KPI ngày: mỗi nhóm ≥1 xe/ngày làm việc</div></li>
+        <li><div class="sn r">2</div><div>Họp nhóm 2 lần/tuần – review pipeline từng sale</div></li>
+        <li><div class="sn r">3</div><div>Tập trung chốt 49 xe tồn: ưu tiên CRV HEV tồn &gt;60 ngày</div></li>
+        <li><div class="sn r">4</div><div>Chương trình KH cũ giới thiệu: thưởng 500k/xe chốt được</div></li>
+        <li><div class="sn r">5</div><div>Event lái thử T11: 2 đợt cuối tuần, tối thiểu 5 khách thử/đợt</div></li>
+        <li><div class="sn r">6</div><div>TPKD báo cáo tiến độ cho GĐHH trước 17h hàng ngày</div></li>
+      </ul>
+    </div></div>
+    <div class="pnl"><div class="pnl-h o">🔧 PHÒNG DỊCH VỤ</div><div class="pnl-b">
+      <div class="al al-g" style="margin-bottom:8px"><b>✅ Ưu điểm:</b><br>• DT DV 10T: 109.8% (vượt CT 2.041 tr)<br>• GR T10: 109.6%; LX GR gần đạt: 98%<br>• PM Mobile 10T: 1.179,7 tr (Phú Yên tốt)<br>• YoY DT 2026/2025: +45.9%</div>
+      <div class="al al-r" style="margin-bottom:8px"><b>❌ Nhược điểm:</b><br>• PM T10: 59.7% – LX PM chỉ 141/236<br>• BP T10: 63.9% – lượt xe và DT đều thấp<br>• PT bán lẻ: 64.5%; Active 10T: 81.6%<br>• 390 VIN thiếu (xe 5-9 tuổi); Mugne HVN tồn 83 tr</div>
+      <b style="color:var(--orange)">🎯 Giải pháp T11:</b>
+      <ul class="sol" style="margin-top:7px">
+        <li><div class="sn o">1</div><div>CVDV gọi lịch BD định kỳ: 60 KH/ngày từ 10/11</div></li>
+        <li><div class="sn o">2</div><div>TPDV XD KPI ngày/tuần cho từng CVDV</div></li>
+        <li><div class="sn o">3</div><div>PM Mobile Phú Yên: 70 xe T11 – phân KTV tuần</div></li>
+        <li><div class="sn o">4</div><div>Xử lý khiếu nại trong 24h; follow-up sau 3 ngày</div></li>
+        <li><div class="sn o">5</div><div>Đề xuất xử lý Mugne HVN 76,8 tr trước 15/11</div></li>
+        <li><div class="sn o">6</div><div>Báo xưởng hàng ngày: LX, DT thực tế, dự kiến</div></li>
+      </ul>
+    </div></div>
+    <div>
+      <div class="pnl"><div class="pnl-h g">💬 PHÒNG CSKH</div><div class="pnl-b">
+        <div class="al al-g" style="margin-bottom:8px"><b>✅ Ưu điểm:</b><br>• VIN T10: 104.5% – vượt CT<br>• Lũy kế 10T: 99.9% (4176/4180)<br>• Khen ngợi 10T: 231 lần</div>
+        <div class="al al-r" style="margin-bottom:8px"><b>❌ Nhược điểm:</b><br>• Chưa chủ động – phụ thuộc GĐHH<br>• Active xe 5-9 tuổi: 54-76% – thiếu 390 VIN</div>
+        <b style="color:var(--green)">🎯 Giải pháp T11:</b>
+        <ul class="sol" style="margin-top:7px">
+          <li><div class="sn g">1</div><div>Báo cáo GĐHH 8h hàng ngày: VIN, LX, issues</div></li>
+          <li><div class="sn g">2</div><div>Phối hợp DV/KD: gọi lịch BD, mời KH SC xem xe</div></li>
+          <li><div class="sn g">3</div><div>KPI cứng: VIN 400, CSI ≥90%, khiếu nại 24h ≥95%</div></li>
+        </ul>
+      </div></div>
+      <div class="pnl"><div class="pnl-h p">📣 MARKETING</div><div class="pnl-b">
+        <div class="al al-r" style="margin-bottom:8px"><b>❌ Nhược điểm:</b><br>• Hotline: 40%; Zalo: 0%; Video DV: 0%</div>
+        <b style="color:var(--purple)">🎯 Giải pháp T11:</b>
+        <ul class="sol" style="margin-top:7px">
+          <li><div class="sn" style="background:var(--purple)">1</div><div>Zalo OA: 3 bài/tháng; Video DV: 1 video/tháng</div></li>
+          <li><div class="sn" style="background:var(--purple)">2</div><div>Website: 3 bài; Tiktok: 3 bài đủ chỉ tiêu</div></li>
+          <li><div class="sn" style="background:var(--purple)">3</div><div>Lead FB phải gọi trong 30 phút sau nhận</div></li>
+        </ul>
+      </div></div>
+      <div class="pnl"><div class="pnl-h nv">🎯 GĐHH – CHỈ ĐẠO T11</div><div class="pnl-b">
+        <ul class="sol">
+          <li><div class="sn">1</div><div>Họp giao ban <b>8h hàng ngày</b>: KD + DV + CSKH báo cáo</div></li>
+          <li><div class="sn r">2</div><div>Giao KPI ngày: mỗi nhóm ≥1 xe/ngày làm việc</div></li>
+          <li><div class="sn r">3</div><div>Thu công nợ <b>154,9 tr</b> (5 khoản 31-60 ngày) xong T11</div></li>
+          <li><div class="sn r">4</div><div>Xử lý tồn kho CRV HEV &gt;60 ngày: xem xét chính sách hỗ trợ</div></li>
+          <li><div class="sn o">5</div><div>Giải quyết Mugne HVN 76,8 tr: đề xuất trước 15/11</div></li>
+          <li><div class="sn o">6</div><div>CVDV gọi lịch BD: 60 KH/ngày từ 10/11</div></li>
+        </ul>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- P9 KẾT -->
+<div id="p9" class="panel">
+  <div class="closing">
+    <div style="font-size:3.5rem;margin-bottom:14px;">🏆</div>
+    <div style="font-size:2rem;font-weight:900;color:#FFD700;margin-bottom:10px;">CẢM ƠN BAN GIÁM ĐỐC</div>
+    <div style="font-size:1rem;color:rgba(255,255,255,.88);margin-bottom:16px">Báo cáo T10/2026 &nbsp;|&nbsp; KH T11/2026 &nbsp;|&nbsp; <b style="color:#FFD700">Honda Ô tô Bình Định</b></div>
+    <div style="width:70px;height:4px;background:linear-gradient(90deg,#FFD700,#F0A500);border-radius:2px;margin:0 auto 16px;"></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:18px 0;">
+      <div class="ck"><div class="ck-val">16/34 xe</div><div class="ck-lbl">Xe bán T10</div></div>
+      <div class="ck"><div class="ck-val">214/306</div><div class="ck-lbl">Xe lũy kế 10T</div></div>
+      <div class="ck"><div class="ck-val">1.895 tr</div><div class="ck-lbl">DT DV T10</div></div>
+      <div class="ck"><div class="ck-val">22.814 tr</div><div class="ck-lbl">DT DV 10T</div></div>
+      <div class="ck"><div class="ck-val">109.8%</div><div class="ck-lbl">KPI DV 10T</div></div>
+      <div class="ck"><div class="ck-val">59</div><div class="ck-lbl">Nhân sự</div></div>
+    </div>
+    <div style="font-size:1.1rem;font-weight:700;color:#fff;background:rgba(204,0,0,.4);border:2px solid rgba(204,0,0,.7);padding:10px 28px;border-radius:30px;margin-top:14px;">🎯 Mục tiêu T11: Bứt phá doanh số – Nâng chất lượng dịch vụ!</div>
+    <div style="margin-top:20px;font-size:.88rem;color:rgba(255,255,255,.5)">Tháng 11/2026 &nbsp;•&nbsp; Bình Định, Việt Nam &nbsp;•&nbsp; 🔒 Nội bộ – Mật</div>
+  </div>
+</div>
+
+</div><!-- .content -->
+<script>
+// ═══ CONSTANTS ═══
+// 2 màu cho CT/TH: xám CT + 1 màu TH theo phòng
+const CT_COLOR='rgba(209,213,219,0.5)'; const CT_BORDER='#D1D5DB';
+const RED='#CC0000',GOLD='#F0A500',NAVY='#1A2744',GREEN='#2B9348';
+// Đa màu cho biểu đồ hãng xe (LOẠI 3 — theo thứ tự hãng)
+const HANG_COLORS=['#EF4444','#3B82F6','#8B5CF6','#10B981','#F97316','#F59E0B','#06B6D4','#CC0000','#84CC16','#14B8A6','#EC4899','#9CA3AF'];
+
+const charts={};
+function go(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(!charts[id]){initCharts(id);charts[id]=true;}
+}
+function showMkt(id,btn){
+  document.querySelectorAll('.mkt-section').forEach(el=>el.style.display='none');
+  document.getElementById(id).style.display='block';
+  ['btn-mkt-tq','btn-mkt-gl','btn-mkt-dk','btn-mkt-vung'].forEach(b=>{
+    const el=document.getElementById(b);
+    if(el){el.style.background='#E5E7EB';el.style.color='#374151';}
+  });
+  btn.style.background='#1A2744';btn.style.color='#FFD700';
+  if(id==='mkt-tq'&&!charts['mkt-tq']){setTimeout(()=>initMktTQ(),50);charts['mkt-tq']=true;}
+  if(id==='mkt-gl'&&!charts['mkt-gl']){setTimeout(()=>initMktGL(),50);charts['mkt-gl']=true;}
+  if(id==='mkt-dk'&&!charts['mkt-dk']){setTimeout(()=>initMktDK(),50);charts['mkt-dk']=true;}
+  if(id==='mkt-vung'&&!charts['mkt-vung']){setTimeout(()=>initMktVung(),50);charts['mkt-vung']=true;}
+}
+
+// ═══ PLUGIN pctPlug — SỐ TRÊN CẢ 2 CỘT CT + TH ═══
+const pctPlug={id:'pct',afterDatasetsDraw(chart){
+  const {ctx,data}=chart;
+  const ct=data.datasets[0]?.data,th=data.datasets[1]?.data;
+  if(!ct||!th)return;
+  ctx.save();
+  // Số trên cột CT
+  const metaCT=chart.getDatasetMeta(0);
+  ct.forEach((val,i)=>{
+    if(!metaCT.data[i]||!val)return;
+    const bar=metaCT.data[i];
+    const lbl=val>=1000?(val/1000).toFixed(1)+'k':String(val);
+    ctx.font='bold 9.5px Arial';
+    const tw=ctx.measureText(lbl).width+6;
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.roundRect?ctx.roundRect(bar.x-tw/2,bar.y-16,tw,13,3):ctx.rect(bar.x-tw/2,bar.y-16,tw,13);
+    ctx.fill();ctx.fillStyle='#374151';ctx.textAlign='center';
+    ctx.fillText(lbl,bar.x,bar.y-6);
+  });
+  // Số + badge % trên cột TH
+  const metaTH=chart.getDatasetMeta(1);
+  th.forEach((val,i)=>{
+    if(!metaTH.data[i]||!ct[i])return;
+    const bar=metaTH.data[i],bx=bar.x,by=bar.y;
+    const pc=parseFloat((val/ct[i]*100).toFixed(1));
+    ctx.font='bold 10px Arial';ctx.fillStyle=NAVY;ctx.textAlign='center';
+    ctx.fillText(val>=1000?(val/1000).toFixed(1)+'k':val,bx,by-24);
+    const bg=pc>=100?'#DCFCE7':pc>=85?'#FEF9C3':'#FEE2E2';
+    const fc=pc>=100?'#15803D':pc>=85?'#92400E':'#B91C1C';
+    const lbl=pc.toFixed(1)+'%',tw=ctx.measureText(lbl).width+10;
+    ctx.font='bold 8.5px Arial';ctx.fillStyle=bg;ctx.beginPath();
+    ctx.roundRect?ctx.roundRect(bx-tw/2,by-19,tw,14,3):ctx.rect(bx-tw/2,by-19,tw,14);
+    ctx.fill();ctx.fillStyle=fc;ctx.fillText(lbl,bx,by-9);
+  });
+  ctx.restore();
+}};
+// Plugin số đơn trên 1 dataset
+const lblPlug={id:'lbl',afterDatasetsDraw(chart){
+  const {ctx,data}=chart;ctx.save();
+  chart.getDatasetMeta(0).data.forEach((bar,i)=>{
+    if(!bar)return;
+    const v=data.datasets[0].data[i];
+    ctx.font='bold 10px Arial';ctx.fillStyle=NAVY;ctx.textAlign='center';
+    ctx.fillText(v>=1000?(v/1000).toFixed(0)+'k':v,bar.x,bar.y-7);
+  });
+  ctx.restore();
+}};
+
+const baseO={responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}}},
+  scales:{y:{grid:{color:'#F3F4F6'},ticks:{font:{size:9}}},x:{grid:{display:false},ticks:{font:{size:9}}}}};
+
+// 2-màu helper: CT xám + TH 1 màu đặc
+function mk2(id,labels,ctData,thData,thColor,yLabel,stepSize,maxV){
+  const opts={...baseO,layout:{padding:{top:52}},
+    scales:{y:{ticks:{callback:yLabel||(v=>v),font:{size:9}},grid:{color:'#F3F4F6'},...(stepSize?{stepSize}:{}),...(maxV?{max:maxV}:{})},
+      x:{grid:{display:false},ticks:{font:{size:9}}}}};
+  new Chart(document.getElementById(id),{type:'bar',
+    data:{labels,datasets:[
+      {label:'Chỉ tiêu',data:ctData,backgroundColor:CT_COLOR,borderColor:CT_BORDER,borderWidth:2},
+      {label:'Thực hiện',data:thData,backgroundColor:thColor,borderRadius:4}
+    ]},
+    plugins:[pctPlug],options:opts});
+}
+// Đa màu helper: cho biểu đồ hãng xe
+function mkHang(id,labels,data,colors){
+  new Chart(document.getElementById(id),{type:'bar',
+    data:{labels,datasets:[{label:'Xe bán',data,backgroundColor:colors,borderRadius:5}]},
+    plugins:[lblPlug],
+    options:{...baseO,layout:{padding:{top:24}},plugins:{legend:{display:false}},
+      scales:{y:{ticks:{font:{size:9}},grid:{color:'#F3F4F6'}},x:{grid:{display:false},ticks:{font:{size:9}}}}}});
+}
+
+function initCharts(id){
+  if(id==='p1')initP1();
+  if(id==='p2')initP2();
+  if(id==='p3')initP3();
+  if(id==='p4')initP4();
+  if(id==='p6'){initMktTQ();charts['mkt-tq']=true;}
+}
+
+function initP1(){
+  // YoY — 2 màu: xám 2025 + vàng 2026
+  const d25=[3186,5706,5090,553,1092,4623],d26=[3450,11472,5964,657,1272,5821];
+  new Chart(document.getElementById('cYoY'),{type:'bar',
+    data:{labels:['PM','GR','BP','PK DV','PT bán lẻ','Tiền công'],datasets:[
+      {label:'10T/2025',data:d25,backgroundColor:CT_COLOR,borderColor:CT_BORDER,borderWidth:1},
+      {label:'10T/2026',data:d26,backgroundColor:GOLD,borderRadius:4}
+    ]},
+    plugins:[{id:'yoyL',afterDatasetsDraw(chart){
+      const {ctx,data}=chart;ctx.save();
+      data.datasets.forEach((ds,di)=>{
+        chart.getDatasetMeta(di).data.forEach((bar,i)=>{
+          if(!bar)return;
+          ctx.font='bold 8px Arial';ctx.fillStyle=di===1?NAVY:'#9CA3AF';ctx.textAlign='center';
+          ctx.fillText((ds.data[i]/1000).toFixed(1)+'k',bar.x,bar.y-5);
+        });
+      });
+      chart.getDatasetMeta(1).data.forEach((bar,i)=>{
+        if(!bar)return;
+        const g=((d26[i]-d25[i])/d25[i]*100).toFixed(0);
+        ctx.font='bold 8px Arial';ctx.fillStyle=g>=0?'#15803D':'#B91C1C';ctx.textAlign='center';
+        ctx.fillText((g>=0?'▲':'▼')+Math.abs(g)+'%',bar.x,bar.y-15);
+      });
+      ctx.restore();
+    }}],
+    options:{...baseO,layout:{padding:{top:28}},
+      scales:{y:{ticks:{callback:v=>(v/1000).toFixed(0)+'k tr',font:{size:9}},grid:{color:'#F3F4F6'}},x:{grid:{display:false},ticks:{font:{size:9}}}}}
+  });
+}
+
+function initP2(){
+  // Nhóm sale — 2 màu: xám CT + đỏ TH
+  mk2('cKDNhom',['Nhóm 1','Nhóm 2','Nhóm 3','🏢 TỔNG PKD'],[10,12,12,34],[4,5,7,16],RED,v=>v+' xe',5,40);
+  // Sale cá nhân — 2 màu: xám CT + đỏ TH
+  mk2('cKDSale',['🏢 PKD','Ly.tth','Hải.nn','Kiều.bto','Sơn.dv','Minh.nv','Hà.nn','Hưng.vv','Hiền.đma','Cường.nh','Sanh.nt','Trang.ltb'],
+    [306,29,29,29,29,29,29,29,29,15,29,29],[214,47,19,22,15,17,18,14,12,9,14,22],RED,v=>v+' xe',30);
+  // Phụ kiện từng sale — 2 màu: xám CT + cam TH
+  mk2('cPKSale',['Ly.tth','Sanh','Trang','Hải','Kiều','Sơn','Minh','Hà','Hưng','Hiền','Cường'],
+    [30,0,10,10,20,10,10,10,20,20,20],[35,0,0,44,0,10,5,0,12,0,7],'#E85D04',v=>v+' tr');
+}
+
+function initP3(){
+  // DV DT — 2 màu: xám CT + vàng TH
+  mk2('cDVDT',['PM','GR','BP','PT bán lẻ','Tiền công'],[830,387,774,200,649],[798,424,522,129,529],GOLD,v=>v+' tr');
+}
+
+function initP4(){
+  // Active DV — 2 màu: xám CT + đỏ TH
+  mk2('cActive',['0t(26)','1t(25)','2t(24)','3t(23)','4t(22)','5t(21)','6t(20)','7t(19)','8t(18)','9t(17)'],
+    [214,253,268,222,251,195,165,294,231,33],[214,251,240,222,215,148,112,181,134,18],RED,v=>v+' xe',50,320);
+}
+
+// THỊ TRƯỜNG — Toàn quốc (đa màu hãng xe — LOẠI 3)
+function initMktTQ(){
+  const hang=['VinFast','Toyota','Mitsubishi','Kia','Mazda','Hyundai','Ford','Honda','BYD','Suzuki','MG','Khác'];
+  const xe=[128735,36729,19013,15578,15253,14184,12126,11585,3495,1727,2168,15536];
+  mkHang('cTQHang',hang,xe,HANG_COLORS);
+}
+
+// Gia Lai (đa màu hãng — thứ tự TTL: VF>Toyota>Mitsubishi>Kia>Mazda>Ford>Hyundai>Honda)
+function initMktGL(){
+  mkHang('cGiaLai',
+    ['VinFast','Toyota','Mitsubishi','Kia','Mazda','Ford','Hyundai','Honda','BYD','Suzuki','MG','Khác'],
+    [486,90,62,67,62,57,47,35,10,8,11,56],HANG_COLORS);
+  // Trend MKS — 1 màu vàng
+  new Chart(document.getElementById('cGLTrend'),{type:'bar',
+    data:{labels:['T10/2026\n(3.51%)','TTL 103Ki\n(4.10%)','12 Months\n(4.71%)'],
+      datasets:[{label:'MKS Honda (%)',data:[3.51,4.10,4.71],backgroundColor:['#EF4444','#F59E0B','#10B981'],borderRadius:6}]},
+    plugins:[{id:'glT',afterDatasetsDraw(chart){
+      const {ctx,data}=chart;ctx.save();
+      chart.getDatasetMeta(0).data.forEach((bar,i)=>{
+        if(!bar)return;
+        ctx.font='bold 12px Arial';ctx.fillStyle=NAVY;ctx.textAlign='center';
+        ctx.fillText(data.datasets[0].data[i]+'%',bar.x,bar.y-8);
+      });ctx.restore();
+    }}],
+    options:{...baseO,layout:{padding:{top:30}},plugins:{legend:{display:false}},
+      scales:{y:{max:6,ticks:{callback:v=>v+'%',font:{size:9}},grid:{color:'#F3F4F6'}},
+        x:{grid:{display:false},ticks:{font:{size:9,weight:'bold'}}}}}
+  });
+}
+
+// Đắk Lắk (đa màu hãng — thứ tự TTL: VF>Toyota>Kia>Mitsubishi>Hyundai>Mazda>Ford>Honda)
+function initMktDK(){
+  mkHang('cDakLak',
+    ['VinFast','Toyota','Kia','Mitsubishi','Hyundai','Mazda','Ford','Honda','BYD','Suzuki','MG','Khác'],
+    [485,152,129,78,76,92,80,47,11,7,14,64],HANG_COLORS);
+  new Chart(document.getElementById('cDKTrend'),{type:'bar',
+    data:{labels:['T10/2026\n(3.81%)','TTL 103Ki\n(4.10%)','12 Months\n(4.33%)'],
+      datasets:[{label:'MKS Honda (%)',data:[3.81,4.10,4.33],backgroundColor:['#EF4444','#F59E0B','#10B981'],borderRadius:6}]},
+    plugins:[{id:'dkT',afterDatasetsDraw(chart){
+      const {ctx,data}=chart;ctx.save();
+      chart.getDatasetMeta(0).data.forEach((bar,i)=>{
+        if(!bar)return;
+        ctx.font='bold 12px Arial';ctx.fillStyle=NAVY;ctx.textAlign='center';
+        ctx.fillText(data.datasets[0].data[i]+'%',bar.x,bar.y-8);
+      });ctx.restore();
+    }}],
+    options:{...baseO,layout:{padding:{top:30}},plugins:{legend:{display:false}},
+      scales:{y:{max:6,ticks:{callback:v=>v+'%',font:{size:9}},grid:{color:'#F3F4F6'}},
+        x:{grid:{display:false},ticks:{font:{size:9,weight:'bold'}}}}}
+  });
+}
+
+// 8 Vùng Honda — 2 màu: xám 102Ki + vàng 103Ki
+function initMktVung(){
+  const lbs=['HN','HCM','NW','NE','Central S★','Central N','SE','Mekong'];
+  const h102=[3501,3322,2165,6414,2570,5877,1906,2252];
+  const h103=[1495,1548,837,2437,1096,2273,841,1058];
+  new Chart(document.getElementById('cMKS'),{type:'bar',
+    data:{labels:lbs,datasets:[
+      {label:'102Ki (%)',data:[4.87,5.62,5.56,5.95,5.91,7.12,5.73,6.04],backgroundColor:CT_COLOR,borderColor:CT_BORDER,borderWidth:1},
+      {label:'103Ki (%)',data:[3.87,4.21,3.78,3.92,4.09,4.85,4.69,4.44],backgroundColor:GOLD,borderRadius:3}
+    ]},
+    plugins:[{id:'mksL',afterDatasetsDraw(chart){
+      const {ctx,data}=chart;ctx.save();
+      data.datasets.forEach((ds,di)=>{
+        chart.getDatasetMeta(di).data.forEach((bar,i)=>{
+          if(!bar)return;
+          ctx.font='bold 8.5px Arial';ctx.fillStyle=di===1?NAVY:'#9CA3AF';ctx.textAlign='center';
+          ctx.fillText(ds.data[i]+'%',bar.x,bar.y-5);
+        });
+      });ctx.restore();
+    }}],
+    options:{...baseO,layout:{padding:{top:22}},
+      scales:{y:{min:2,max:8,ticks:{callback:v=>v+'%',font:{size:9}},grid:{color:'#F3F4F6'}},x:{grid:{display:false},ticks:{font:{size:9}}}}}
+  });
+  new Chart(document.getElementById('cHondaVung'),{type:'bar',
+    data:{labels:lbs,datasets:[
+      {label:'102Ki (xe)',data:h102,backgroundColor:CT_COLOR,borderColor:CT_BORDER,borderWidth:1},
+      {label:'103Ki (xe)',data:h103,backgroundColor:GOLD,borderRadius:3}
+    ]},
+    plugins:[{id:'hvL',afterDatasetsDraw(chart){
+      const {ctx,data}=chart;ctx.save();
+      data.datasets.forEach((ds,di)=>{
+        chart.getDatasetMeta(di).data.forEach((bar,i)=>{
+          if(!bar)return;
+          ctx.font='bold 8px Arial';ctx.fillStyle=di===1?NAVY:'#9CA3AF';ctx.textAlign='center';
+          ctx.fillText((ds.data[i]/1000).toFixed(1)+'k',bar.x,bar.y-5);
+        });
+      });ctx.restore();
+    }}],
+    options:{...baseO,layout:{padding:{top:22}},
+      scales:{y:{ticks:{callback:v=>(v/1000).toFixed(0)+'k',font:{size:9}},grid:{color:'#F3F4F6'}},x:{grid:{display:false},ticks:{font:{size:9}}}}}
+  });
+}
+</script>
+</body>
+</html>
